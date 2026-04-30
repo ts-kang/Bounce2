@@ -104,7 +104,23 @@ public:
     @return True if the pin changed state.
 */
 
-	bool update();
+	inline bool update() {
+    unsetStateFlag(CHANGED_STATE);
+
+#ifdef BOUNCE_LOCK_OUT
+    updateLockOut();
+#elif defined BOUNCE_WITH_PROMPT_DETECTION
+# ifdef BOUNCE_PROMPT_DETECTION_STATE
+    updatePromptDetectionWithState(BOUNCE_PROMPT_DETECTION_STATE);
+# else
+    updatePromptDetection();
+# endif
+#else
+    updateStableInterval();
+#endif
+
+    return changed();
+  }
 
     /**
      @brief Returns the pin's state (HIGH or LOW).
@@ -178,6 +194,10 @@ protected:
   unsigned long stateChangeLastTime;
   unsigned long durationOfPreviousState;
 
+  void updateStableInterval();
+  void updateLockOut();
+  void updatePromptDetection();
+  void updatePromptDetectionWithState(bool s);
 };
 
 

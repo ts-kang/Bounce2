@@ -29,12 +29,7 @@ void Debouncer::begin() {
 #endif
 }
 
-bool Debouncer::update()
-{
-
-    unsetStateFlag(CHANGED_STATE);
-#ifdef BOUNCE_LOCK_OUT
-    
+void Debouncer::updateLockOut() {
     // Ignore everything if we are locked out
     if (millis() - previous_millis >= interval_millis) {
         bool currentState = readCurrentState();
@@ -43,49 +38,9 @@ bool Debouncer::update()
             changeState();
         }
     }
-    
+}
 
-#elif defined BOUNCE_WITH_PROMPT_DETECTION
-    // Read the state of the switch port into a temporary variable.
-    bool readState = readCurrentState();
-
-#ifdef BOUNCE_PROMPT_DETECTION_STATE
-    if ( readState == BOUNCE_PROMPT_DETECTION_STATE && readState != getStateFlag(DEBOUNCED_STATE) )
-#else
-    if ( readState != getStateFlag(DEBOUNCED_STATE) )
-#endif
-    {
-      // We have seen a change from the current button state.
-
-      if ( millis() - previous_millis >= interval_millis ) {
-	// We have passed the time threshold, so a new change of state is allowed.
-	// set the STATE_CHANGED flag and the new DEBOUNCED_STATE.
-	// This will be prompt as long as there has been greater than interval_misllis ms since last change of input.
-	// Otherwise debounced state will not change again until bouncing is stable for the timeout period.
-		 changeState();
-      }
-    }
-
-    // If the readState is different from previous readState, reset the debounce timer - as input is still unstable
-    // and we want to prevent new button state changes until the previous one has remained stable for the timeout.
-    if ( readState != getStateFlag(UNSTABLE_STATE) ) {
-	// Update Unstable Bit to macth readState
-        toggleStateFlag(UNSTABLE_STATE);
-        previous_millis = millis();
-    }
-#ifdef BOUNCE_PROMPT_DETECTION_STATE
-    else if ( readState != BOUNCE_PROMPT_DETECTION_STATE && millis() - previous_millis >= interval_millis ) {
-        // We have passed the threshold time, so the input is now stable
-        // If it is different from last state, set the STATE_CHANGED flag
-        if (readState != getStateFlag(DEBOUNCED_STATE) ) {
-            previous_millis = millis();
-            changeState();
-        }
-    }
-#endif
-    
-    
-#else
+void Debouncer::updateStableInterval() {
     // Read the state of the switch in a temporary variable.
     bool currentState = readCurrentState();
     
@@ -105,12 +60,66 @@ bool Debouncer::update()
                  changeState();
             }
         }
+}
 
-    
-#endif
+void Debouncer::updatePromptDetection() {
+    // Read the state of the switch port into a temporary variable.
+    bool readState = readCurrentState();
 
-		return  changed(); 
 
+    if ( readState != getStateFlag(DEBOUNCED_STATE) ) {
+      // We have seen a change from the current button state.
+
+      if ( millis() - previous_millis >= interval_millis ) {
+	// We have passed the time threshold, so a new change of state is allowed.
+	// set the STATE_CHANGED flag and the new DEBOUNCED_STATE.
+	// This will be prompt as long as there has been greater than interval_misllis ms since last change of input.
+	// Otherwise debounced state will not change again until bouncing is stable for the timeout period.
+		 changeState();
+      }
+    }
+
+    // If the readState is different from previous readState, reset the debounce timer - as input is still unstable
+    // and we want to prevent new button state changes until the previous one has remained stable for the timeout.
+    if ( readState != getStateFlag(UNSTABLE_STATE) ) {
+	// Update Unstable Bit to macth readState
+        toggleStateFlag(UNSTABLE_STATE);
+        previous_millis = millis();
+    }
+}
+
+void Debouncer::updatePromptDetectionWithState(bool s) {
+    // Read the state of the switch port into a temporary variable.
+    bool readState = readCurrentState();
+
+    if ( readState == s && readState != getStateFlag(DEBOUNCED_STATE) )
+    {
+      // We have seen a change from the current button state.
+
+      if ( millis() - previous_millis >= interval_millis ) {
+	// We have passed the time threshold, so a new change of state is allowed.
+	// set the STATE_CHANGED flag and the new DEBOUNCED_STATE.
+	// This will be prompt as long as there has been greater than interval_misllis ms since last change of input.
+	// Otherwise debounced state will not change again until bouncing is stable for the timeout period.
+		 changeState();
+      }
+    }
+
+    // If the readState is different from previous readState, reset the debounce timer - as input is still unstable
+    // and we want to prevent new button state changes until the previous one has remained stable for the timeout.
+    if ( readState != getStateFlag(UNSTABLE_STATE) ) {
+	// Update Unstable Bit to macth readState
+        toggleStateFlag(UNSTABLE_STATE);
+        previous_millis = millis();
+    }
+    else if ( readState != s && millis() - previous_millis >= interval_millis ) {
+        // We have passed the threshold time, so the input is now stable
+        // If it is different from last state, set the STATE_CHANGED flag
+        if (readState != getStateFlag(DEBOUNCED_STATE) ) {
+            previous_millis = millis();
+            changeState();
+        }
+    }
 }
 
 // WIP HELD
