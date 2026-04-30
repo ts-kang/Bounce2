@@ -49,8 +49,12 @@ bool Debouncer::update()
     // Read the state of the switch port into a temporary variable.
     bool readState = readCurrentState();
 
-
-    if ( readState != getStateFlag(DEBOUNCED_STATE) ) {
+#ifdef BOUNCE_PROMPT_DETECTION_STATE
+    if ( readState == BOUNCE_PROMPT_DETECTION_STATE && readState != getStateFlag(DEBOUNCED_STATE) )
+#else
+    if ( readState != getStateFlag(DEBOUNCED_STATE) )
+#endif
+    {
       // We have seen a change from the current button state.
 
       if ( millis() - previous_millis >= interval_millis ) {
@@ -69,6 +73,16 @@ bool Debouncer::update()
         toggleStateFlag(UNSTABLE_STATE);
         previous_millis = millis();
     }
+#ifdef BOUNCE_PROMPT_DETECTION_STATE
+    else if ( readState != BOUNCE_PROMPT_DETECTION_STATE && millis() - previous_millis >= interval_millis ) {
+        // We have passed the threshold time, so the input is now stable
+        // If it is different from last state, set the STATE_CHANGED flag
+        if (readState != getStateFlag(DEBOUNCED_STATE) ) {
+            previous_millis = millis();
+            changeState();
+        }
+    }
+#endif
     
     
 #else

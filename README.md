@@ -229,4 +229,9 @@ By defining "#define BOUNCE_WITH_PROMPT_DETECTION" in "Bounce.h" you can activat
 #define BOUNCE_WITH_PROMPT_DETECTION
 ```
 
+Once you've defined "#define BOUNCE_WITH_PROMPT_DETECTION", you can also set "BOUNCE_PROMPT_DETECTION_STATE" to either 0 or 1. Prompt detection will be used when the button's upcoming state matches this value; otherwise, the stable interval method will be used.
+
+```
+#define BOUNCE_PROMPT_DETECTION_STATE 1
+```
 

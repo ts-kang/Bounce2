@@ -41,6 +41,10 @@
 
 // Uncomment the following line for "BOUNCE_WITH_PROMPT_DETECTION" debounce method
 //#define BOUNCE_WITH_PROMPT_DETECTION
+// When the current (upcoming) state matches BOUNCE_PROMPT_DETECTION_STATE,
+// prompt detection debounce method is used.
+// Otherwise, default method is used.
+//#define BOUNCE_PROMPT_DETECTION_STATE 1
 
 #include <inttypes.h>
 
